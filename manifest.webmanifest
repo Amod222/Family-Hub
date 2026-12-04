@@ -23,8 +23,8 @@
     }
   ],
   "name": "Odum Family Hub",
-  "scope": "/family-hub/",
+  "scope": "/Family-Hub/",
   "short_name": "Family Hub",
-  "start_url": "/family-hub/",
+  "start_url": "/Family-Hub/",
   "theme_color": "#17452f"
 }
