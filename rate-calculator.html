@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CreatorPulse — Engagement & Brand Deal Rate Calculator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom smooth transitions and print optimization */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Toggle Switch Styling */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #4f46e5;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #4f46e5;
+        }
+
+        /* Print / Media Kit PDF Export Formatting */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            #mediaKitCard {
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .main-grid {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Dark Slate/Indigo SaaS Header -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-chart-line text-white text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl font-extrabold tracking-tight">CreatorPulse</h1>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">2026 Rate Engine</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Engagement Analytics, CPM Benchmarks & Sponsorship Pricing</p>
+                </div>
+            </div>
+
+            <!-- Preset Demo Profiles & Reset -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs text-slate-400 hidden md:inline mr-1">Try Demo:</span>
+                <button type="button" onclick="loadPreset('lifestyle')" class="text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fa-brands fa-instagram text-pink-400"></i> Lifestyle Creator
+                </button>
+                <button type="button" onclick="loadPreset('tech')" class="text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
+                    <i class="fa-brands fa-tiktok text-cyan-400"></i> Tech / UGC Creator
+                </button>
+                <button type="button" onclick="resetForm()" title="Reset all fields" class="text-xs font-medium bg-slate-800/60 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 px-2.5 py-2 rounded-lg border border-slate-700/70 transition">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Step 1: Profile Link Parser & Quick Launch Bar -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 mb-6 no-print">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex-1">
+                    <label for="profileUrlInput" class="block text-sm font-bold text-slate-800 mb-1.5">
+                        1. Paste TikTok or Instagram Profile Link (or @handle)
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <div class="relative flex-grow">
+                            <div id="platformIconBadge" class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-link"></i>
+                            </div>
+                            <input
+                                type="text"
+                                id="profileUrlInput"
+                                placeholder="e.g. https://www.tiktok.com/@creator or instagram.com/creator"
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                            >
+                        </div>
+
+                        <!-- Platform Selector Pill -->
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 shrink-0 self-start sm:self-auto">
+                            <button type="button" id="btnPlatformTikTok" onclick="setPlatform('tiktok')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-slate-900 text-white shadow-sm">
+                                <i class="fa-brands fa-tiktok"></i> TikTok
+                            </button>
+                            <button type="button" id="btnPlatformInstagram" onclick="setPlatform('instagram')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+                                <i class="fa-brands fa-instagram"></i> Instagram
+                            </button>
+                        </div>
+
+                        <!-- 1-Click Open Profile Button -->
+                        <a
+                            id="openProfileBtn"
+                            href="https://www.tiktok.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 shrink-0"
+                        >
+                            <span>Open Profile in New Tab</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transparent Privacy & Browser Security Note -->
+            <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+                <div class="flex items-start sm:items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-indigo-500 mt-0.5 sm:mt-0"></i>
+                    <span>
+                        <strong>Why quick entry?</strong> Browser security (CORS) and TikTok/Instagram anti-scraping blocks prevent direct client-side scraping without paid APIs. Use <em>"Open Profile in New Tab"</em> to glance at your numbers and enter them below—your data stays 100% private in your browser.
+                    </span>
+                </div>
+                <div id="parsedHandleDisplay" class="shrink-0 font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg hidden">
+                    Detected: <span id="detectedHandleText">@creator</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Two-Column Responsive Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 main-grid">
+
+            <!-- LEFT COLUMN (7 cols on lg): Audience Metrics + Deal & Rate Configurator -->
+            <div class="lg:col-span-7 space-y-6 no-print">
+
+                <!-- Step 2: Audience & Engagement Data Input -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold flex items-center justify-center">2</span>
+                                Audience & Post Performance
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Enter your follower count and recent post metrics.</p>
+                        </div>
+
+                        <!-- Mode Switcher: Quick Averages vs Multi-Post Batch -->
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start">
+                            <button type="button" id="modeBtnAverages" onclick="setInputMode('averages')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm">
+                                Quick Averages
+                            </button>
+                            <button type="button" id="modeBtnPosts" onclick="setInputMode('posts')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+                                Multi-Post Entry (3–10)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Followers Input (Always Visible) -->
+                    <div class="mb-5">
+                        <label for="followersInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Total Followers / Subscribers
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <input
+                                type="number"
+                                id="followersInput"
+                                min="0"
+                                step="1"
+                                placeholder="e.g. 45000"
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- MODE A: Quick Averages Mode -->
+                    <div id="quickAveragesPanel" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="avgViewsInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Average Views per Video/Reel
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs"><i class="fa-solid fa-play"></i></span>
+                                <input type="number" id="avgViewsInput" min="0" placeholder="e.g. 18500" class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="avgLikesInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Average Likes per Post
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs"><i class="fa-solid fa-heart"></i></span>
+                                <input type="number" id="avgLikesInput" min="0" placeholder="e.g. 2100" class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="avgCommentsInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Average Comments per Post
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs"><i class="fa-solid fa-comment"></i></span>
+                                <input type="number" id="avgCommentsInput" min="0" placeholder="e.g. 85" class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="avgSharesSavesInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Avg Shares + Saves <span class="text-slate-400 font-normal">(Optional)</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs"><i class="fa-solid fa-bookmark"></i></span>
+                                <input type="number" id="avgSharesSavesInput" min="0" placeholder="e.g. 140" class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MODE B: Multi-Post Batch Entry Mode -->
+                    <div id="multiPostPanel" class="hidden space-y-3">
+                        <div class="flex items-center justify-between bg-indigo-50/70 border border-indigo-100 rounded-xl px-3.5 py-2.5 text-xs text-indigo-900">
+                            <span>Enter your last 3–10 posts. We compute both <strong>Mean</strong> and <strong>Median Views</strong> (to filter out one-off viral outliers).</span>
+                            <button type="button" id="addPostRowBtn" onclick="addPostRow()" class="ml-2 shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-2.5 py-1 rounded-lg transition">
+                                + Add Post
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                                        <th class="py-2 pr-2">#</th>
+                                        <th class="py-2 px-1.5">Views</th>
+                                        <th class="py-2 px-1.5">Likes</th>
+                                        <th class="py-2 px-1.5">Comments</th>
+                                        <th class="py-2 px-1.5">Shares/Saves</th>
+                                        <th class="py-2 pl-1 text-right"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="postsTableBody" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Dynamic post rows rendered via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Computed Multi-Post Summary Strip -->
+                        <div id="multiPostStatsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+                                <div class="text-[10px] font-semibold uppercase text-slate-500">Mean Views</div>
+                                <div id="statMeanViews" class="text-sm font-bold text-slate-900">0</div>
+                            </div>
+                            <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-2.5">
+                                <div class="text-[10px] font-semibold uppercase text-emerald-700">Median Views</div>
+                                <div id="statMedianViews" class="text-sm font-bold text-emerald-900">0</div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+                                <div class="text-[10px] font-semibold uppercase text-slate-500">Avg Likes</div>
+                                <div id="statMeanLikes" class="text-sm font-bold text-slate-900">0</div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+                                <div class="text-[10px] font-semibold uppercase text-slate-500">Avg Comm+Save</div>
+                                <div id="statMeanEngOther" class="text-sm font-bold text-slate-900">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Brand Deal & Deliverable Configurator -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+                    <div class="mb-5">
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold flex items-center justify-center">3</span>
+                            Brand Deal & Usage Configurator
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Customize niche CPM, deliverable format, and commercial licensing rights.</p>
+                    </div>
+
+                    <!-- Niche & Deliverable Selectors -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label for="nicheSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Content Niche (CPM Tier)
+                            </label>
+                            <select id="nicheSelect" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="tech">Tech, SaaS & Gear (1.35x High CPM)</option>
+                                <option value="finance">Finance, Business & B2B (1.45x Premium CPM)</option>
+                                <option value="beauty">Beauty, Skincare & Fashion (1.20x CPM)</option>
+                                <option value="lifestyle" selected>Family, Home & Lifestyle (1.10x CPM)</option>
+                                <option value="fitness">Health, Fitness & Wellness (1.15x CPM)</option>
+                                <option value="food">Food, Cooking & Travel (1.05x CPM)</option>
+                                <option value="general">Entertainment & General (1.00x Base CPM)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="deliverableSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Primary Deliverable Format
+                            </label>
+                            <select id="deliverableSelect" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="short_video" selected>Sponsored TikTok / IG Reel (1.0x)</option>
+                                <option value="long_video">Dedicated YouTube / Long-Form Video (1.8x)</option>
+                                <option value="carousel">IG Photo Carousel / Static Post (0.65x)</option>
+                                <option value="story_set">3-Frame Story Set w/ Link Sticker (0.35x)</option>
+                                <option value="ugc_ad">Pure UGC Video (No Posting Required) (0.75x)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Commercial Rights & Add-On Multipliers -->
+                    <div class="space-y-3">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Commercial Rights & Package Add-Ons</div>
+
+                        <!-- Paid Usage Rights / Whitelisting Dropdown -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div>
+                                <div class="text-sm font-semibold text-slate-800">Paid Usage Rights / Spark Ads Whitelisting</div>
+                                <div class="text-xs text-slate-500">Allows brand to run your video as paid ads</div>
+                            </div>
+                            <select id="usageRightsSelect" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="0" selected>Organic Only (+0%)</option>
+                                <option value="0.30">30 Days Paid Usage (+30%)</option>
+                                <option value="0.50">90 Days Paid Usage (+50%)</option>
+                                <option value="1.00">Perpetual / Buyout (+100%)</option>
+                            </select>
+                        </div>
+
+                        <!-- Category Exclusivity Dropdown -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div>
+                                <div class="text-sm font-semibold text-slate-800">Category Exclusivity</div>
+                                <div class="text-xs text-slate-500">Restricts working with competing brands</div>
+                            </div>
+                            <select id="exclusivitySelect" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="0" selected>None (+0%)</option>
+                                <option value="0.25">30 Days Exclusivity (+25%)</option>
+                                <option value="0.50">90 Days Exclusivity (+50%)</option>
+                            </select>
+                        </div>
+
+                        <!-- Toggle Switches Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                            <!-- Link in Bio / Pin -->
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:border-indigo-300 transition">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">Link in Bio / Pin</div>
+                                    <div class="text-[11px] font-semibold text-indigo-600">+15%</div>
+                                </div>
+                                <input type="checkbox" id="addonLinkPin" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                            </label>
+
+                            <!-- Raw Footage -->
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:border-indigo-300 transition">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">Raw Footage</div>
+                                    <div class="text-[11px] font-semibold text-indigo-600">+25%</div>
+                                </div>
+                                <input type="checkbox" id="addonRawFootage" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                            </label>
+
+                            <!-- 3-Video Bundle -->
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 cursor-pointer hover:border-emerald-400 transition">
+                                <div>
+                                    <div class="text-xs font-bold text-emerald-950">3-Video Bundle</div>
+                                    <div class="text-[11px] font-semibold text-emerald-700">3x (-15% off)</div>
+                                </div>
+                                <input type="checkbox" id="addonBundle" class="w-4 h-4 text-emerald-600 rounded border-emerald-300 focus:ring-emerald-500">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN (5 cols on lg): Live Analytics & Brand Media Kit Card -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- Live Rate & Media Kit Card (Printable) -->
+                <div id="mediaKitCard" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+
+                    <!-- Card Header Banner -->
+                    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-6 py-5 text-white">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span id="cardPlatformBadge" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 text-white border border-white/15">
+                                <i class="fa-brands fa-tiktok"></i> TikTok Creator
+                            </span>
+                            <span id="creatorTierBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
+                                Micro Creator (10K–100K)
+                            </span>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <h3 id="cardHandleTitle" class="text-xl font-extrabold tracking-tight truncate">@creator</h3>
+                            <span id="cardFollowersSubtitle" class="text-xs font-medium text-slate-300 shrink-0">0 Followers</span>
+                        </div>
+                    </div>
+
+                    <!-- Primary Brand Sponsorship Rate Box -->
+                    <div class="p-6 bg-gradient-to-b from-emerald-50/80 to-white border-b border-slate-100">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800" id="rateHeaderLabel">
+                                Recommended Single Deliverable Rate
+                            </span>
+                            <span id="cpmBadge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
+                                Est. $28.50 CPM
+                            </span>
+                        </div>
+
+                        <div class="flex items-baseline gap-2 my-1">
+                            <span id="totalRateRange" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">$0 – $0</span>
+                        </div>
+
+                        <p id="rateBreakdownNote" class="text-xs text-slate-600 mt-1">
+                            Base rate: $0–$0 • Includes selected niche & rights multipliers
+                        </p>
+                    </div>
+
+                    <!-- Comprehensive Engagement Metrics Grid -->
+                    <div class="p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Engagement & Reach Benchmarks</h4>
+                            <span id="benchmarkRatingBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                                High Engagement
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <!-- ER by Followers -->
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div class="text-[11px] font-semibold text-slate-500">ER by Followers</div>
+                                <div id="erFollowersValue" class="text-xl font-extrabold text-slate-900 mt-0.5">0.00%</div>
+                                <div class="text-[10px] text-slate-400 mt-1 leading-tight" title="(Avg Likes + Comments + Shares + Saves) / Followers * 100">
+                                    Engagements ÷ Followers
+                                </div>
+                            </div>
+
+                            <!-- ER by Views -->
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div class="text-[11px] font-semibold text-slate-500">ER by Views</div>
+                                <div id="erViewsValue" class="text-xl font-extrabold text-indigo-600 mt-0.5">0.00%</div>
+                                <div class="text-[10px] text-slate-400 mt-1 leading-tight" title="(Avg Likes + Comments + Shares + Saves) / Avg Views * 100">
+                                    Engagements ÷ Avg Views
+                                </div>
+                            </div>
+
+                            <!-- View-to-Follower Ratio -->
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div class="text-[11px] font-semibold text-slate-500">View / Follower</div>
+                                <div id="viewFollowerRatioValue" class="text-xl font-extrabold text-emerald-600 mt-0.5">0.0%</div>
+                                <div class="text-[10px] text-slate-400 mt-1 leading-tight" title="Avg Views / Followers * 100">
+                                    Avg Views ÷ Followers
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Formula & Benchmark Explanation Box -->
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/60 text-xs text-slate-600 space-y-1.5">
+                            <div class="font-semibold text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-info text-indigo-500"></i>
+                                How Brands Evaluate Your Numbers
+                            </div>
+                            <p id="benchmarkInsightText" class="leading-relaxed">
+                                Enter your follower count and post metrics to generate a tailored benchmark analysis and sponsorship pitch.
+                            </p>
+                            <div class="pt-1 border-t border-slate-200/70 text-[11px] text-slate-400 font-mono">
+                                ER<sub>fol</sub> = (L+C+S)/Followers • ER<sub>view</sub> = (L+C+S)/Views
+                            </div>
+                        </div>
+
+                        <!-- Quote Line-Item Summary -->
+                        <div class="border-t border-slate-100 pt-3.5">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Package Summary</div>
+                            <ul id="quoteLineItems" class="space-y-1.5 text-xs text-slate-700">
+                                <!-- Populated dynamically -->
+                            </ul>
+                        </div>
+
+                        <!-- Action Buttons: Copy Pitch & Print PDF -->
+                        <div class="pt-3 flex flex-col sm:flex-row gap-2.5 no-print">
+                            <button
+                                type="button"
+                                onclick="copyPitchToClipboard()"
+                                class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+                            >
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Copy Pitch / Rate Summary</span>
+                            </button>
+                            <button
+                                type="button"
+                                onclick="window.print()"
+                                class="sm:w-auto bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs py-3 px-4 rounded-xl border border-slate-300 shadow-sm transition flex items-center justify-center gap-2"
+                            >
+                                <i class="fa-solid fa-print"></i>
+                                <span>Print / Save PDF</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hidden Textarea for Reliable iFrame Clipboard Copy -->
+                <textarea id="clipboardBuffer" class="sr-only" aria-hidden="true"></textarea>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div>CreatorPulse Analytics • Built for TikTok & Instagram Creators</div>
+            <div>Rates reflect 2026 creator economy CPM & usage-rights benchmarks.</div>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * CreatorPulse — Engagement & Brand Deal Rate Calculator
+         * Self-contained client-side logic with localStorage persistence.
+         */
+
+        const STORAGE_KEY = 'creatorpulse_state_v1';
+
+        // Default application state
+        let state = {
+            platform: 'tiktok', // 'tiktok' | 'instagram'
+            rawInput: '',
+            handle: '@creator',
+            inputMode: 'averages', // 'averages' | 'posts'
+            followers: 45000,
+            avgViews: 22500,
+            avgLikes: 2450,
+            avgComments: 95,
+            avgSharesSaves: 180,
+            posts: [
+                { views: 19200, likes: 2100, comments: 82, sharesSaves: 150 },
+                { views: 24500, likes: 2650, comments: 110, sharesSaves: 210 },
+                { views: 16800, likes: 1850, comments: 64, sharesSaves: 120 },
+                { views: 41000, likes: 4300, comments: 165, sharesSaves: 340 },
+                { views: 21000, likes: 2250, comments: 88, sharesSaves: 165 }
+            ],
+            niche: 'lifestyle',
+            deliverable: 'short_video',
+            usageRights: 0,
+            exclusivity: 0,
+            addonLinkPin: false,
+            addonRawFootage: false,
+            addonBundle: false
+        };
+
+        // Niche CPM multipliers & labels
+        const NICHE_CONFIG = {
+            finance:   { label: 'Finance, Business & B2B', mult: 1.45, baseCpm: 38 },
+            tech:      { label: 'Tech, SaaS & Gear', mult: 1.35, baseCpm: 34 },
+            beauty:    { label: 'Beauty, Skincare & Fashion', mult: 1.20, baseCpm: 28 },
+            fitness:   { label: 'Health, Fitness & Wellness', mult: 1.15, baseCpm: 26 },
+            lifestyle: { label: 'Family, Home & Lifestyle', mult: 1.10, baseCpm: 25 },
+            food:      { label: 'Food, Cooking & Travel', mult: 1.05, baseCpm: 23 },
+            general:   { label: 'Entertainment & General', mult: 1.00, baseCpm: 20 }
+        };
+
+        // Deliverable multipliers & labels
+        const DELIVERABLE_CONFIG = {
+            short_video: { label: 'Sponsored TikTok / IG Reel', mult: 1.00 },
+            long_video:  { label: 'Dedicated Long-Form Video', mult: 1.80 },
+            carousel:    { label: 'IG Photo Carousel / Post', mult: 0.65 },
+            story_set:   { label: '3-Frame Story Set w/ Link', mult: 0.35 },
+            ugc_ad:      { label: 'Pure UGC Video (No Posting)', mult: 0.75 }
+        };
+
+        // Preset Demo Profiles
+        const PRESETS = {
+            lifestyle: {
+                platform: 'instagram',
+                rawInput: 'https://www.instagram.com/maya.home.daily/',
+                handle: '@maya.home.daily',
+                inputMode: 'averages',
+                followers: 62000,
+                avgViews: 28500,
+                avgLikes: 2950,
+                avgComments: 145,
+                avgSharesSaves: 420,
+                niche: 'lifestyle',
+                deliverable: 'short_video',
+                usageRights: 0.30,
+                exclusivity: 0,
+                addonLinkPin: true,
+                addonRawFootage: false,
+                addonBundle: false
+            },
+            tech: {
+                platform: 'tiktok',
+                rawInput: 'https://www.tiktok.com/@alexbuilds.tech',
+                handle: '@alexbuilds.tech',
+                inputMode: 'posts',
+                followers: 34000,
+                posts: [
+                    { views: 29500, likes: 2600, comments: 112, sharesSaves: 390 },
+                    { views: 44000, likes: 3850, comments: 164, sharesSaves: 580 },
+                    { views: 21000, likes: 1820, comments: 78, sharesSaves: 240 },
+                    { views: 115000, likes: 9800, comments: 410, sharesSaves: 1450 },
+                    { views: 32000, likes: 2890, comments: 120, sharesSaves: 410 }
+                ],
+                niche: 'tech',
+                deliverable: 'short_video',
+                usageRights: 0.50,
+                exclusivity: 0.25,
+                addonLinkPin: false,
+                addonRawFootage: true,
+                addonBundle: false
+            }
+        };
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            bindEventListeners();
+            syncUIFromState();
+            calculateAndRender();
+        });
+
+        function loadStateFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.warn('Could not load saved state:', e);
+            }
+        }
+
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Could not save state:', e);
+            }
+        }
+
+        function bindEventListeners() {
+            // Profile URL / Handle Parser
+            const urlInput = document.getElementById('profileUrlInput');
+            urlInput.addEventListener('input', (e) => {
+                state.rawInput = e.target.value;
+                parseProfileInput(state.rawInput);
+                saveStateToStorage();
+                calculateAndRender();
+            });
+
+            // Quick Averages Inputs
+            const numericFields = [
+                { id: 'followersInput', key: 'followers' },
+                { id: 'avgViewsInput', key: 'avgViews' },
+                { id: 'avgLikesInput', key: 'avgLikes' },
+                { id: 'avgCommentsInput', key: 'avgComments' },
+                { id: 'avgSharesSavesInput', key: 'avgSharesSaves' }
+            ];
+
+            numericFields.forEach(({ id, key }) => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    const val = Math.max(0, parseFloat(e.target.value) || 0);
+                    state[key] = val;
+                    saveStateToStorage();
+                    calculateAndRender();
+                });
+            });
+
+            // Deal Configurator Selects & Checkboxes
+            document.getElementById('nicheSelect').addEventListener('change', (e) => {
+                state.niche = e.target.value;
+                saveStateToStorage();
+                calculateAndRender();
+            });
+
+            document.getElementById('deliverableSelect').addEventListener('change', (e) => {
+                state.deliverable = e.target.value;
+                saveStateToStorage();
+                calculateAndRender();
+            });
+
+            document.getElementById('usageRightsSelect').addEventListener('change', (e) => {
+                state.usageRights = parseFloat(e.target.value) || 0;
+                saveStateToStorage();
+                calculateAndRender();
+            });
+
+            document.getElementById('exclusivitySelect').addEventListener('change', (e) => {
+                state.exclusivity = parseFloat(e.target.value) || 0;
+                saveStateToStorage();
+                calculateAndRender();
+            });
+
+            document.getElementById('addonLinkPin').addEventListener('change', (e) => {
+                state.addonLinkPin = e.target.checked;
+                saveStateToStorage();
+                calculateAndRender();
+            });
+
+            document.getElementById('addonRawFootage').addEventListener('change', (e) => {
+                state.addonRawFootage = e.target.checked;
+                saveStateToStorage();
+                calculateAndRender();
+            });
+
+            document.getElementById('addonBundle').addEventListener('change', (e) => {
+                state.addonBundle = e.target.checked;
+                saveStateToStorage();
+                calculateAndRender();
+            });
+        }
+
+        // --- Profile Link Parser ---
+        function parseProfileInput(raw) {
+            const trimmed = (raw || '').trim();
+            const handleDisplay = document.getElementById('parsedHandleDisplay');
+            const handleText = document.getElementById('detectedHandleText');
+
+            if (!trimmed) {
+                state.handle = '@creator';
+                handleDisplay.classList.add('hidden');
+                updateOpenProfileLink();
+                return;
+            }
+
+            // Auto-detect platform if domain is present
+            const lower = trimmed.toLowerCase();
+            if (lower.includes('tiktok.com')) {
+                setPlatform('tiktok', false);
+            } else if (lower.includes('instagram.com') || lower.includes('instagr.am')) {
+                setPlatform('instagram', false);
+            }
+
+            // Extract handle from URL or @handle
+            let extracted = trimmed;
+            try {
+                // Remove query parameters and trailing slashes
+                extracted = extracted.split('?')[0].split('#')[0].replace(/\/+$/, '');
+                if (extracted.includes('/')) {
+                    const parts = extracted.split('/').filter(Boolean);
+                    extracted = parts[parts.length - 1];
+                }
+            } catch (err) {
+                // Fallback to raw string cleanup
+            }
+
+            extracted = extracted.replace(/^@+/, '').trim();
+            state.handle = extracted ? `@${extracted}` : '@creator';
+
+            handleText.textContent = state.handle;
+            handleDisplay.classList.remove('hidden');
+            updateOpenProfileLink();
+        }
+
+        function setPlatform(platform, shouldSave = true) {
+            state.platform = platform;
+            const btnTikTok = document.getElementById('btnPlatformTikTok');
+            const btnInsta = document.getElementById('btnPlatformInstagram');
+            const iconBadge = document.getElementById('platformIconBadge');
+
+            if (platform === 'tiktok') {
+                btnTikTok.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-slate-900 text-white shadow-sm';
+                btnInsta.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+                iconBadge.innerHTML = '<i class="fa-brands fa-tiktok text-slate-800"></i>';
+            } else {
+                btnInsta.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-sm';
+                btnTikTok.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+                iconBadge.innerHTML = '<i class="fa-brands fa-instagram text-pink-600"></i>';
+            }
+
+            updateOpenProfileLink();
+            if (shouldSave) {
+                saveStateToStorage();
+                calculateAndRender();
+            }
+        }
+
+        function updateOpenProfileLink() {
+            const btn = document.getElementById('openProfileBtn');
+            const cleanHandle = state.handle.replace(/^@+/, '');
+            const hasCustomHandle = cleanHandle && cleanHandle !== 'creator';
+
+            if (state.platform === 'tiktok') {
+                btn.href = hasCustomHandle ? `https://www.tiktok.com/@${encodeURIComponent(cleanHandle)}` : 'https://www.tiktok.com';
+            } else {
+                btn.href = hasCustomHandle ? `https://www.instagram.com/${encodeURIComponent(cleanHandle)}/` : 'https://www.instagram.com';
+            }
+        }
+
+        // --- Input Mode Switcher & Multi-Post Table ---
+        function setInputMode(mode) {
+            state.inputMode = mode;
+            const btnAvg = document.getElementById('modeBtnAverages');
+            const btnPosts = document.getElementById('modeBtnPosts');
+            const panelAvg = document.getElementById('quickAveragesPanel');
+            const panelPosts = document.getElementById('multiPostPanel');
+
+            if (mode === 'averages') {
+                btnAvg.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm';
+                btnPosts.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+                panelAvg.classList.remove('hidden');
+                panelPosts.classList.add('hidden');
+            } else {
+                btnPosts.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm';
+                btnAvg.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+                panelAvg.classList.add('hidden');
+                panelPosts.classList.remove('hidden');
+                renderPostsTable();
+            }
+
+            saveStateToStorage();
+            calculateAndRender();
+        }
+
+        function renderPostsTable() {
+            const tbody = document.getElementById('postsTableBody');
+            tbody.innerHTML = '';
+
+            state.posts.forEach((post, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-1.5 pr-2 text-xs font-bold text-slate-400">${idx + 1}</td>
+                    <td class="py-1.5 px-1">
+                        <input type="number" min="0" value="${post.views || ''}" placeholder="Views"
+                            oninput="updatePostCell(${idx}, 'views', this.value)"
+                            class="w-full min-w-[72px] px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </td>
+                    <td class="py-1.5 px-1">
+                        <input type="number" min="0" value="${post.likes || ''}" placeholder="Likes"
+                            oninput="updatePostCell(${idx}, 'likes', this.value)"
+                            class="w-full min-w-[68px] px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </td>
+                    <td class="py-1.5 px-1">
+                        <input type="number" min="0" value="${post.comments || ''}" placeholder="Comm."
+                            oninput="updatePostCell(${idx}, 'comments', this.value)"
+                            class="w-full min-w-[64px] px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </td>
+                    <td class="py-1.5 px-1">
+                        <input type="number" min="0" value="${post.sharesSaves || ''}" placeholder="Shares"
+                            oninput="updatePostCell(${idx}, 'sharesSaves', this.value)"
+                            class="w-full min-w-[64px] px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </td>
+                    <td class="py-1.5 pl-1 text-right">
+                        ${state.posts.length > 1 ? `
+                        <button type="button" onclick="removePostRow(${idx})" title="Remove row" class="text-slate-400 hover:text-rose-600 p-1 transition">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const addBtn = document.getElementById('addPostRowBtn');
+            if (state.posts.length >= 10) {
+                addBtn.disabled = true;
+                addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                addBtn.disabled = false;
+                addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function updatePostCell(index, field, rawVal) {
+            state.posts[index][field] = Math.max(0, parseFloat(rawVal) || 0);
+            saveStateToStorage();
+            calculateAndRender();
+        }
+
+        function addPostRow() {
+            if (state.posts.length >= 10) return;
+            state.posts.push({ views: 0, likes: 0, comments: 0, sharesSaves: 0 });
+            renderPostsTable();
+            saveStateToStorage();
+            calculateAndRender();
+        }
+
+        function removePostRow(index) {
+            if (state.posts.length <= 1) return;
+            state.posts.splice(index, 1);
+            renderPostsTable();
+            saveStateToStorage();
+            calculateAndRender();
+        }
+
+        // --- Sync UI Controls from State ---
+        function syncUIFromState() {
+            document.getElementById('profileUrlInput').value = state.rawInput || '';
+            parseProfileInput(state.rawInput);
+            setPlatform(state.platform, false);
+            setInputMode(state.inputMode);
+
+            document.getElementById('followersInput').value = state.followers || '';
+            document.getElementById('avgViewsInput').value = state.avgViews || '';
+            document.getElementById('avgLikesInput').value = state.avgLikes || '';
+            document.getElementById('avgCommentsInput').value = state.avgComments || '';
+            document.getElementById('avgSharesSavesInput').value = state.avgSharesSaves || '';
+
+            document.getElementById('nicheSelect').value = state.niche;
+            document.getElementById('deliverableSelect').value = state.deliverable;
+            document.getElementById('usageRightsSelect').value = String(state.usageRights);
+            document.getElementById('exclusivitySelect').value = String(state.exclusivity);
+            document.getElementById('addonLinkPin').checked = Boolean(state.addonLinkPin);
+            document.getElementById('addonRawFootage').checked = Boolean(state.addonRawFootage);
+            document.getElementById('addonBundle').checked = Boolean(state.addonBundle);
+        }
+
+        // --- Core Analytics & Pricing Engine ---
+        function getComputedMetrics() {
+            const followers = Math.max(0, Number(state.followers) || 0);
+            let avgViews = 0;
+            let medianViews = 0;
+            let avgLikes = 0;
+            let avgComments = 0;
+            let avgSharesSaves = 0;
+
+            if (state.inputMode === 'averages') {
+                avgViews = Math.max(0, Number(state.avgViews) || 0);
+                medianViews = avgViews;
+                avgLikes = Math.max(0, Number(state.avgLikes) || 0);
+                avgComments = Math.max(0, Number(state.avgComments) || 0);
+                avgSharesSaves = Math.max(0, Number(state.avgSharesSaves) || 0);
+            } else {
+                const validPosts = state.posts.filter(p => (p.views > 0 || p.likes > 0 || p.comments > 0 || p.sharesSaves > 0));
+                const count = validPosts.length || 1;
+
+                const sumViews = validPosts.reduce((acc, p) => acc + (p.views || 0), 0);
+                const sumLikes = validPosts.reduce((acc, p) => acc + (p.likes || 0), 0);
+                const sumComments = validPosts.reduce((acc, p) => acc + (p.comments || 0), 0);
+                const sumSharesSaves = validPosts.reduce((acc, p) => acc + (p.sharesSaves || 0), 0);
+
+                avgViews = sumViews / count;
+                avgLikes = sumLikes / count;
+                avgComments = sumComments / count;
+                avgSharesSaves = sumSharesSaves / count;
+
+                // Calculate Median Views to filter viral outliers
+                const sortedViews = validPosts.map(p => p.views || 0).sort((a, b) => a - b);
+                if (sortedViews.length > 0) {
+                    const mid = Math.floor(sortedViews.length / 2);
+                    medianViews = sortedViews.length % 2 !== 0
+                        ? sortedViews[mid]
+                        : (sortedViews[mid - 1] + sortedViews[mid]) / 2;
+                }
+
+                // Update Multi-Post Stats Bar
+                document.getElementById('statMeanViews').textContent = formatCompactNumber(Math.round(avgViews));
+                document.getElementById('statMedianViews').textContent = formatCompactNumber(Math.round(medianViews));
+                document.getElementById('statMeanLikes').textContent = formatCompactNumber(Math.round(avgLikes));
+                document.getElementById('statMeanEngOther').textContent = formatCompactNumber(Math.round(avgComments + avgSharesSaves));
+            }
+
+            // Use Median Views in Multi-Post mode when available so outliers don't distort pricing unfairly
+            const effectiveViews = (state.inputMode === 'posts' && medianViews > 0) ? medianViews : avgViews;
+            const totalAvgEngagements = avgLikes + avgComments + avgSharesSaves;
+
+            // Core Engagement Formulas
+            const erFollowers = followers > 0 ? (totalAvgEngagements / followers) * 100 : 0;
+            const erViews = effectiveViews > 0 ? (totalAvgEngagements / effectiveViews) * 100 : 0;
+            const viewToFollowerRatio = followers > 0 ? (effectiveViews / followers) * 100 : 0;
+
+            return {
+                followers,
+                avgViews,
+                medianViews,
+                effectiveViews,
+                avgLikes,
+                avgComments,
+                avgSharesSaves,
+                totalAvgEngagements,
+                erFollowers,
+                erViews,
+                viewToFollowerRatio
+            };
+        }
+
+        function classifyCreator(followers, erFollowers, platform) {
+            // 1. Follower Tier
+            let tierName = 'Nano Creator (<10K)';
+            let tierBaseFloor = 100;
+            if (followers >= 500000) {
+                tierName = 'Macro Creator (500K+)';
+                tierBaseFloor = 2500;
+            } else if (followers >= 100000) {
+                tierName = 'Mid-Tier Creator (100K–500K)';
+                tierBaseFloor = 850;
+            } else if (followers >= 10000) {
+                tierName = 'Micro Creator (10K–100K)';
+                tierBaseFloor = 250;
+            }
+
+            // 2. Engagement Rate Benchmark (TikTok generally sees higher ER than Instagram)
+            const isTikTok = platform === 'tiktok';
+            const highThreshold = isTikTok ? 6.0 : 3.5;
+            const solidThreshold = isTikTok ? 3.0 : 1.5;
+            const viralThreshold = isTikTok ? 10.0 : 6.0;
+
+            let ratingLabel = 'Below Average ER';
+            let ratingColorClass = 'bg-amber-100 text-amber-800';
+            let erMultiplier = 0.85;
+
+            if (erFollowers >= viralThreshold) {
+                ratingLabel = 'Viral / Top 5% ER';
+                ratingColorClass = 'bg-emerald-100 text-emerald-800';
+                erMultiplier = 1.45;
+            } else if (erFollowers >= highThreshold) {
+                ratingLabel = 'High Engagement';
+                ratingColorClass = 'bg-emerald-100 text-emerald-800';
+                erMultiplier = 1.25;
+            } else if (erFollowers >= solidThreshold) {
+                ratingLabel = 'Solid / Industry Avg';
+                ratingColorClass = 'bg-indigo-100 text-indigo-800';
+                erMultiplier = 1.05;
+            }
+
+            return { tierName, tierBaseFloor, ratingLabel, ratingColorClass, erMultiplier };
+        }
+
+        function calculateAndRender() {
+            const metrics = getComputedMetrics();
+            const classification = classifyCreator(metrics.followers, metrics.erFollowers, state.platform);
+            const nicheInfo = NICHE_CONFIG[state.niche] || NICHE_CONFIG.general;
+            const deliverableInfo = DELIVERABLE_CONFIG[state.deliverable] || DELIVERABLE_CONFIG.short_video;
+
+            // --- Pricing Algorithm (Blends View-Based CPM Value + Follower/ER Equity) ---
+            // View-driven value: (Effective Views / 1000) * Niche Base CPM
+            const viewValue = (metrics.effectiveViews / 1000) * nicheInfo.baseCpm;
+            // Follower-driven baseline: $12 per 1K followers scaled by ER performance
+            const followerValue = (metrics.followers / 1000) * 12 * classification.erMultiplier;
+
+            // Blend 60% view performance + 40% follower/engagement equity (handles high-view viral small accounts & strong follower accounts)
+            let rawBaseRate = (viewValue * 0.60) + (followerValue * 0.40);
+
+            // Apply minimum floor if user entered valid numbers
+            if (metrics.followers > 0 || metrics.effectiveViews > 0) {
+                rawBaseRate = Math.max(rawBaseRate, Math.min(classification.tierBaseFloor * 0.6, 150));
+            } else {
+                rawBaseRate = 0;
+            }
+
+            // Apply Niche & Deliverable Multipliers
+            const baseMid = rawBaseRate * nicheInfo.mult * deliverableInfo.mult;
+            const baseLow = roundToNearest5(baseMid * 0.88);
+            const baseHigh = roundToNearest5(baseMid * 1.15);
+
+            // Commercial Rights & Add-On Multipliers
+            let addonMultiplier = 1.0;
+            addonMultiplier += Number(state.usageRights) || 0;
+            addonMultiplier += Number(state.exclusivity) || 0;
+            if (state.addonLinkPin) addonMultiplier += 0.15;
+            if (state.addonRawFootage) addonMultiplier += 0.25;
+
+            let packageCount = 1;
+            let bundleDiscountMult = 1.0;
+            if (state.addonBundle) {
+                packageCount = 3;
+                bundleDiscountMult = 0.85; // 15% discount on 3-video package
+            }
+
+            const finalLow = roundToNearest5(baseLow * addonMultiplier * packageCount * bundleDiscountMult);
+            const finalHigh = roundToNearest5(baseHigh * addonMultiplier * packageCount * bundleDiscountMult);
+            const finalMid = (finalLow + finalHigh) / 2;
+
+            // Effective CPM Calculation (Cost per 1,000 Views)
+            const totalExpectedViews = metrics.effectiveViews * packageCount;
+            const effectiveCpm = totalExpectedViews > 0 ? (finalMid / (totalExpectedViews / 1000)) : nicheInfo.baseCpm;
+
+            // --- Update Media Kit Card UI ---
+            const cardPlatformBadge = document.getElementById('cardPlatformBadge');
+            if (state.platform === 'tiktok') {
+                cardPlatformBadge.innerHTML = '<i class="fa-brands fa-tiktok"></i> TikTok Creator';
+            } else {
+                cardPlatformBadge.innerHTML = '<i class="fa-brands fa-instagram"></i> Instagram Creator';
+            }
+
+            document.getElementById('creatorTierBadge').textContent = classification.tierName;
+            document.getElementById('cardHandleTitle').textContent = state.handle || '@creator';
+            document.getElementById('cardFollowersSubtitle').textContent = `${formatCompactNumber(metrics.followers)} Followers`;
+
+            // Rates & CPM
+            document.getElementById('rateHeaderLabel').textContent = state.addonBundle
+                ? 'Recommended 3-Deliverable Package Quote'
+                : 'Recommended Single Deliverable Quote';
+            document.getElementById('totalRateRange').textContent = `$${finalLow.toLocaleString()} – $${finalHigh.toLocaleString()}`;
+            document.getElementById('cpmBadge').textContent = `Est. $${effectiveCpm.toFixed(2)} CPM`;
+            document.getElementById('rateBreakdownNote').textContent = `Base organic rate: $${baseLow.toLocaleString()}–$${baseHigh.toLocaleString()} • ${nicheInfo.label}`;
+
+            // Engagement Metrics
+            document.getElementById('erFollowersValue').textContent = `${metrics.erFollowers.toFixed(2)}%`;
+            document.getElementById('erViewsValue').textContent = `${metrics.erViews.toFixed(2)}%`;
+            document.getElementById('viewFollowerRatioValue').textContent = `${metrics.viewToFollowerRatio.toFixed(1)}%`;
+
+            const benchmarkBadge = document.getElementById('benchmarkRatingBadge');
+            benchmarkBadge.textContent = classification.ratingLabel;
+            benchmarkBadge.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${classification.ratingColorClass}`;
+
+            // Dynamic Benchmark Insight Text
+            const platformName = state.platform === 'tiktok' ? 'TikTok' : 'Instagram';
+            const avgBench = state.platform === 'tiktok' ? '3.0%–6.0%' : '1.5%–3.5%';
+            document.getElementById('benchmarkInsightText').innerHTML = `
+                On <strong>${platformName}</strong>, typical sponsorship engagement rates average <strong>${avgBench}</strong>.
+                With <strong>${formatCompactNumber(Math.round(metrics.effectiveViews))}</strong> ${state.inputMode === 'posts' ? 'median' : 'avg'} views per post (${metrics.viewToFollowerRatio.toFixed(0)}% reach-to-follower ratio), brands receive strong algorithmic distribution beyond your core follower base.
+            `;
+
+            // Quote Line-Item Breakdown
+            const lineItemsEl = document.getElementById('quoteLineItems');
+            const items = [
+                `<li class="flex justify-between"><span>Deliverable: <strong>${deliverableInfo.label}</strong></span><span>$${baseLow.toLocaleString()}–$${baseHigh.toLocaleString()}</span></li>`
+            ];
+            if (state.usageRights > 0) {
+                items.push(`<li class="flex justify-between text-indigo-700"><span>+ Paid Usage Rights / Whitelisting</span><span>+${Math.round(state.usageRights * 100)}%</span></li>`);
+            }
+            if (state.exclusivity > 0) {
+                items.push(`<li class="flex justify-between text-indigo-700"><span>+ Category Exclusivity</span><span>+${Math.round(state.exclusivity * 100)}%</span></li>`);
+            }
+            if (state.addonLinkPin) {
+                items.push(`<li class="flex justify-between text-indigo-700"><span>+ Link in Bio / Pinned Post</span><span>+15%</span></li>`);
+            }
+            if (state.addonRawFootage) {
+                items.push(`<li class="flex justify-between text-indigo-700"><span>+ Raw Unedited Footage Delivery</span><span>+25%</span></li>`);
+            }
+            if (state.addonBundle) {
+                items.push(`<li class="flex justify-between text-emerald-700 font-semibold"><span>3-Deliverable Bundle Discount</span><span>3x (-15%)</span></li>`);
+            }
+            lineItemsEl.innerHTML = items.join('');
+
+            // Store pitch text in hidden buffer for one-click copying
+            buildPitchBuffer({
+                platformName,
+                metrics,
+                classification,
+                nicheInfo,
+                deliverableInfo,
+                finalLow,
+                finalHigh,
+                effectiveCpm
+            });
+        }
+
+        function buildPitchBuffer({ platformName, metrics, classification, nicheInfo, deliverableInfo, finalLow, finalHigh, effectiveCpm }) {
+            const addons = [];
+            if (state.usageRights > 0) addons.push(`${Math.round(state.usageRights * 100)}% Paid Usage Rights`);
+            if (state.exclusivity > 0) addons.push(`${Math.round(state.exclusivity * 100)}% Category Exclusivity`);
+            if (state.addonLinkPin) addons.push('Link in Bio / Pinned Post');
+            if (state.addonRawFootage) addons.push('Raw Footage Delivery');
+            if (state.addonBundle) addons.push('3-Video Bundle Package (-15% applied)');
+
+            const addonLine = addons.length > 0 ? `• Included Add-Ons: ${addons.join(', ')}\n` : '';
+
+            const pitchText = `CREATOR MEDIA KIT & SPONSORSHIP QUOTE — ${state.handle} (${platformName})
+--------------------------------------------------
+• Audience Size: ${metrics.followers.toLocaleString()} Followers (${classification.tierName})
+• Niche: ${nicheInfo.label}
+• Avg Views per Post: ${Math.round(metrics.effectiveViews).toLocaleString()} (${metrics.viewToFollowerRatio.toFixed(1)}% View-to-Follower Ratio)
+• Engagement Rate (by Followers): ${metrics.erFollowers.toFixed(2)}% (${classification.ratingLabel})
+• Engagement Rate (by Views): ${metrics.erViews.toFixed(2)}%
+
+PROPOSED DELIVERABLE & RATE
+• Format: ${state.addonBundle ? '3x ' : '1x '}${deliverableInfo.label}
+${addonLine}• Estimated Rate: $${finalLow.toLocaleString()} – $${finalHigh.toLocaleString()} (~$${effectiveCpm.toFixed(2)} CPM)
+--------------------------------------------------`;
+
+            document.getElementById('clipboardBuffer').value = pitchText;
+        }
+
+        // --- Clipboard Copy (Using document.execCommand for iframe safety) ---
+        function copyPitchToClipboard() {
+            const buffer = document.getElementById('clipboardBuffer');
+            buffer.classList.remove('sr-only');
+            buffer.select();
+            buffer.setSelectionRange(0, 99999);
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('Pitch & rate card summary copied to clipboard!', 'success');
+                } else {
+                    showToast('Unable to copy automatically. Please try Print/PDF.', 'error');
+                }
+            } catch (err) {
+                showToast('Clipboard copy failed in this browser context.', 'error');
+            }
+
+            buffer.classList.add('sr-only');
+            window.getSelection().removeAllRanges();
+        }
+
+        // --- Presets & Reset ---
+        function loadPreset(presetKey) {
+            const preset = PRESETS[presetKey];
+            if (!preset) return;
+            state = { ...state, ...JSON.parse(JSON.stringify(preset)) };
+            saveStateToStorage();
+            syncUIFromState();
+            calculateAndRender();
+            showToast(`Loaded ${preset.handle} demo profile!`, 'info');
+        }
+
+        function resetForm() {
+            state = {
+                platform: 'tiktok',
+                rawInput: '',
+                handle: '@creator',
+                inputMode: 'averages',
+                followers: 0,
+                avgViews: 0,
+                avgLikes: 0,
+                avgComments: 0,
+                avgSharesSaves: 0,
+                posts: [
+                    { views: 0, likes: 0, comments: 0, sharesSaves: 0 },
+                    { views: 0, likes: 0, comments: 0, sharesSaves: 0 },
+                    { views: 0, likes: 0, comments: 0, sharesSaves: 0 }
+                ],
+                niche: 'lifestyle',
+                deliverable: 'short_video',
+                usageRights: 0,
+                exclusivity: 0,
+                addonLinkPin: false,
+                addonRawFootage: false,
+                addonBundle: false
+            };
+            saveStateToStorage();
+            syncUIFromState();
+            calculateAndRender();
+            showToast('All fields cleared.', 'info');
+        }
+
+        // --- Helpers ---
+        function roundToNearest5(num) {
+            if (num <= 0) return 0;
+            return Math.round(num / 5) * 5;
+        }
+
+        function formatCompactNumber(num) {
+            if (!num || num <= 0) return '0';
+            if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+            return Math.round(num).toLocaleString();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const bgClass = type === 'success'
+                ? 'bg-emerald-900 border-emerald-700 text-emerald-50'
+                : type === 'error'
+                ? 'bg-rose-900 border-rose-700 text-rose-50'
+                : 'bg-slate-900 border-slate-700 text-white';
+
+            const iconClass = type === 'success'
+                ? 'fa-circle-check text-emerald-400'
+                : type === 'error'
+                ? 'fa-circle-exclamation text-rose-400'
+                : 'fa-circle-info text-indigo-400';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${bgClass}`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass} text-sm"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
