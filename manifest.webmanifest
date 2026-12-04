@@ -1,0 +1,30 @@
+{
+  "background_color": "#17452f",
+  "description": "Everyone's links, photos, content ideas, and park-day essentials in one place.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-christmas-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-christmas-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-christmas-512.png",
+      "type": "image/png"
+    }
+  ],
+  "name": "Odum Family Hub",
+  "scope": "/family-hub/",
+  "short_name": "Family Hub",
+  "start_url": "/family-hub/",
+  "theme_color": "#17452f"
+}
